@@ -1581,18 +1581,48 @@ PROC.resfal = {
 
 
 /* ---------------- Kútalap süllyesztése */
-function well(g, cx, top, bot, half, o = {}) {
-  // vasbeton kútköpeny metszetben, alul befelé ferde vágóéllel; o.fresh: a felső, frissen betonozott szakasz alsó széle
-  const t = 11, w = g_(g, { class: 'pr-well' });
+// előregyártott vasbeton kútelem metszetben (két tükrös fal). Az illesztésnél perem és horony: az elem alján a fal
+// középső harmadán perem nyúlik le, az alatta lévő elem tetején ugyanott horony fogadja. o.edge: alsó elem vágóéllel;
+// o.tongue: perem alul; o.groove: horony felül; o.lift: emelőfülek a fal tetején (daruval mozgatott elem)
+const KT = 11, KS = 5; // falvastagság, a perem/horony mélysége
+function kutEl(g, cx, top, bot, half, o = {}) {
+  const w = g_(g, { class: 'pr-well' }), t = KT, a = t / 3, b = 2 * t / 3, f = (n) => +n.toFixed(2);
   for (const k of [-1, 1]) {
-    const xo = cx + k * (half + t), xi = cx + k * half;
-    const d = `M${xi} ${top} L${xo} ${top} L${xo} ${bot} L${xi + k * 1} ${bot - 18} L${xi} ${bot - 18} Z`;
-    P(w, d, 'fill:url(#pr-concg)'); P(w, d, 'fill:url(#pr-p-conc)'); P(w, d, SK('conc2', 0.8));
-    P(w, `M${xo} ${bot} L${xo - k * 3} ${bot - 4}`, SK('steel3', 2));
-    if (o.fresh) R(w, Math.min(xo, xi), top, t, o.fresh - top, F('fresh2', 0.55));
-    if (o.joint) Ln(w, Math.min(xo, xi), o.joint, Math.max(xo, xi), o.joint, SK('conc2', 1.4));
+    const X = (u) => f(cx + k * (half + u));
+    const tp = o.groove === false ? [[0, top], [t, top]] : [[0, top], [a, top], [a, top + KS], [b, top + KS], [b, top], [t, top]];
+    const bp = o.edge ? [[t, bot], [1, bot - 18], [0, bot - 18]] : o.tongue ? [[t, bot], [b, bot], [b, bot + KS], [a, bot + KS], [a, bot], [0, bot]] : [[t, bot], [0, bot]];
+    const d = 'M' + [...tp, ...bp].map(([u, y]) => `${X(u)} ${f(y)}`).join(' L') + ' Z';
+    P(w, d, 'fill:url(#pr-concg)'); P(w, d, 'fill:url(#pr-p-conc)'); P(w, d, SK('concedge', 0.9, 'stroke-linejoin:round'));
+    if (o.edge) P(w, `M${X(t)} ${bot} L${f(cx + k * (half + t) - k * 3)} ${bot - 4}`, SK('steel3', 2));
+    if (o.lift) P(w, `M${X(a)} ${top} q${f(k * a / 2)} -6 ${f(k * a)} 0`, SK('steel3', 1.4, 'fill:none'));
   }
   return w;
+}
+/** kút előregyártott elemekből: o.joints – az illesztések szintjei felülről lefelé (az alsó elem vágóéles) */
+function well(g, cx, top, bot, half, o = {}) {
+  const ys = [top, ...(o.joints || []), bot], w = g_(g);
+  for (let i = 0; i < ys.length - 1; i++) kutEl(w, cx, ys[i], ys[i + 1], half, { edge: i === ys.length - 2, tongue: i < ys.length - 2 });
+  return w;
+}
+/** nagyítás az illesztésre: a fal metszete, fent az érkező elem pereme, lent az alsó elem horonya. at: a valódi illesztés helye */
+function kutJoint(g, cx, cy, r, at) {
+  const Z = 4.6, W = KT * Z, a = W / 3, b = 2 * W / 3, d = KS * Z, x0 = cx - W / 2, yU = cy - 22, yL = cy + 5, f = (n) => +n.toFixed(1);
+  C(g, at[0], at[1], 8, SK('labline', 1.2, 'fill:none'));
+  const ang = Math.atan2(cy - at[1], cx - at[0]);
+  Ln(g, at[0] + 8 * Math.cos(ang), at[1] + 8 * Math.sin(ang), cx - r * Math.cos(ang), cy - r * Math.sin(ang), SK('labline', 1.1, 'stroke-dasharray:4 3'));
+  const cid = 'pr-kj' + (CUR.uid = (CUR.uid || 0) + 1);
+  el('circle', { cx, cy, r }, el('clipPath', { id: cid }, el('defs', {}, g)));
+  C(g, cx, cy, r, F('labbg'));
+  const z = g_(g, { 'clip-path': `url(#${cid})` }), cc = (d_) => { P(z, d_, 'fill:url(#pr-concg)'); P(z, d_, 'fill:url(#pr-p-conc)'); P(z, d_, SK('concedge', 1.2, 'stroke-linejoin:round')); };
+  cc(`M${f(x0)} ${f(cy - r - 2)}H${f(x0 + W)}V${yU}H${f(x0 + b)}V${f(yU + d)}H${f(x0 + a)}V${yU}H${f(x0)}Z`);
+  cc(`M${f(x0)} ${yL}H${f(x0 + a)}V${f(yL + d)}H${f(x0 + b)}V${yL}H${f(x0 + W)}V${f(cy + r + 2)}H${f(x0)}Z`);
+  C(g, cx, cy, r, SK('labline', 1.4, 'fill:none'));
+  return { tongue: [x0 + W / 2, yU + d - 4], groove: [x0 + b - 3, yL + d - 4] };
+}
+/** daruval emelt elem hevederei: a horogtól a két emelőfülig */
+function kutSling(g, cx, hookY, top, half) {
+  for (const k of [-1, 1]) Ln(g, cx, hookY + 4, cx + k * (half + KT / 2), top - 3, SK('rope', 1.1));
+  C(g, cx, hookY + 4, 1.8, F('steel3'));
 }
 /** Kétpofás markolóedény („csipegető markoló”) kötélen vagy kotrókaron: fejtömb forgatóval, két munkahenger,
  *  két negyedhenger alakú kagyló vágóéllel. bot: a zárt kagylók alsó éle, half: a zárt edény fél szélessége, open: 0..1.
@@ -1625,40 +1655,22 @@ function clam(g, cx, bot, half, open = 0.5, o = {}) {
   E(b, cx, top - h * 0.1, h * 0.09, h * 0.11, SK('dark', 1.6 * sw));
   return { top: top - h * 0.2 };
 }
-// zsaluzat a köpenyfal külső oldalán (fatáblák hevederekkel, ferde támaszokkal) és kiálló csatlakozó vasak a fal tetején
-function kutForm(g, x, top, bot, half, GY) {
-  for (const k of [-1, 1]) { const xo = x + k * (half + 11), fx = k < 0 ? xo - 4.5 : xo;
-    R(g, fx, top - 3, 4.5, bot - top + 3, F('timber') + `;stroke:${v('timber2')};stroke-width:.7`);
-    for (let y = top + 8; y < bot - 4; y += 16) R(g, k < 0 ? fx - 3 : fx + 4.5, y, 3, 3.4, F('timber2'));
-    if (bot >= GY - 2) Ln(g, xo + k * 6, top + 16, xo + k * 26, GY, SK('timber2', 2.2, 'stroke-linecap:round'));
-    for (const dx of [3.5, 8]) Ln(g, x + k * (half + dx), top + 2, x + k * (half + dx), top - 10, SK('rebar', 1.2, 'stroke-linecap:round')); }
-}
-// daruról függő betonozókonténer (kübli), a betonsugárral
-function kutSkip(g, cx, y, to) {
-  Ln(g, cx, 0, cx, y - 9, SK('rope', 1.3)); P(g, `M${cx - 11} ${y - 9} L${cx} ${y - 16} L${cx + 11} ${y - 9}`, SK('rope', 1.1));
-  P(g, `M${cx - 13} ${y - 9} H${cx + 13} L${cx + 5} ${y + 14} H${cx - 5}Z`, 'fill:url(#pr-cyl)' + `;stroke:${v('dark')};stroke-width:.9`);
-  P(g, `M${cx - 11} ${y - 7} Q${cx} ${y - 13} ${cx + 11} ${y - 7}Z`, F('fresh1'));
-  if (to) R(g, cx - 1.6, y + 14, 3.2, to - y - 14, F('fresh1'));
-}
-const KW = 42, KX = 104; // a kút belső fél szélessége és tengelye a lépésoszlopban
+const KW = 42, KX = 104, KH = 72; // a kút belső fél szélessége, tengelye a lépésoszlopban és egy elem magassága
 const kutPit = (g, x, bot, f) => P(g, `M${x - KW - 12} ${bot - 3} Q${x} ${bot + 16} ${x + KW + 12} ${bot - 3} L${x + KW} ${bot - 18} H${x - KW}Z`, f);
 PROC.kut = {
   H: 372, GY: 178, gw: 214, layers: [{ k: 'fill', y: 178, lab: 'feltöltés' }, { k: 'sand', y: 206, lab: 'homok' }, { k: 'gravel', y: 290, lab: 'teherbíró kavics' }],
   steps: [
-    { w: 250, t: 'Első szakasz', d: 'A terepen megépítik a vágóélt és a köpeny első szakaszát.', draw(g, M) {
-      const x = KX, top = M.GY - 88, bot = M.GY + 2;
+    { w: 250, t: 'Alsó elem', d: 'Az előregyártott, vágóéles alsó kútelemet daru helyezi a kitűzött helyre.', draw(g, M) {
+      const x = KX, bot = M.GY + 2, top = bot - KH, hook = top - 30;
       R(g, x - KW, top, 2 * KW, M.GY - top, F('bore'));
-      well(g, x, top, bot, KW, { fresh: M.GY - 40 });
-      kutForm(g, x, top, bot - 16, KW, M.GY);
-      kutSkip(g, x + KW + 5, top - 34, top);
-      worker(g, x + KW + 52, { GY: M.GY, dir: -1, pose: 'guide' });
-      worker(g, x + KW + 74, { GY: M.GY, dir: -1 });
-      tag(g, 6, top - 16, 'vasbeton köpeny', { to: [x - KW - 5, top + 26] });
-      tag(g, x + KW + 34, M.GY + 22, 'vágóél', { to: [x + KW + 9, M.GY] });
-      tag(g, x + KW + 34, top + 4, EN ? 'formwork' : 'zsaluzat', { to: [x + KW + 14, top + 20] });
+      kutEl(g, x, top, bot, KW, { edge: true, lift: true });
+      crane(g, M, x, hook, { reach: 150, tipY: 16 }); kutSling(g, x, hook, top, KW);
+      worker(g, x - KW - 34, { GY: M.GY, dir: 1, pose: 'guide' });
+      tag(g, 6, top - 40, 'előregyártott kútelem', { to: [x - KW - 6, top + 20] });
+      tag(g, x + KW + 30, M.GY + 24, 'vágóél', { to: [x + KW + 9, M.GY] });
     } },
     { w: 280, t: 'Kotrás, süllyedés', d: 'Belülről markolóval kiszedik a földet, a vágóél alól is; a kút a saját súlyától süllyed.', draw(g, M) {
-      const x = KX, bot = 244, top = bot - 90;
+      const x = KX, bot = 244, top = bot - KH;
       R(g, x - KW, top, 2 * KW, bot - 16 - top, F('bore')); kutPit(g, x, bot, F('bore'));
       water(g, x - KW, M.gw, 2 * KW, bot - 16 - M.gw); kutPit(g, x, bot, F('water', 0.32));
       well(g, x, top, bot, KW);
@@ -1669,16 +1681,18 @@ PROC.kut = {
       tag(g, x + KW + 22, 266, 'markolóedény', { to: [x + 18, bot - 14] });
       tag(g, x + 40, 318, 'a kút saját súlyától süllyed', { anchor: 'middle' });
     } },
-    { w: 260, t: 'Toldás', d: 'A köpenyt szakaszonként (vagy kútgyűrűkkel) magasítják, és tovább süllyesztik.', draw(g, M) {
-      const x = KX, bot = 264, top = bot - 144, jy = bot - 90;
+    { w: 260, t: 'Toldás', d: 'A következő előregyártott elemet daru helyezi az alsóra: a perem a horonyba illeszkedik. Utána tovább süllyesztik.', draw(g, M) {
+      const x = KX, top = M.GY - 6, bot = top + KH, nb = top - 7, nt = nb - KH, hook = nt - 26;
       R(g, x - KW, top, 2 * KW, bot - 16 - top, F('bore')); kutPit(g, x, bot, F('bore'));
       water(g, x - KW, M.gw, 2 * KW, bot - 16 - M.gw); kutPit(g, x, bot, F('water', 0.32));
-      well(g, x, top, bot, KW, { fresh: jy, joint: jy });
-      kutForm(g, x, top, jy - 2, KW, M.GY);
-      kutSkip(g, x - KW - 5, top - 34, top);
-      worker(g, x + KW + 30, { GY: M.GY, pose: 'guide' });
-      mixer(g, M, x + KW + 50, 1);
-      tag(g, x + KW + 22, top - 14, 'új szakasz', { to: [x + KW + 7, top + 24] });
+      well(g, x, top, bot, KW);
+      kutEl(g, x, nt, nb, KW, { tongue: true, lift: true });
+      crane(g, M, x, hook, { reach: 150, tipY: 14 }); kutSling(g, x, hook, nt, KW);
+      worker(g, x - KW - 32, { GY: M.GY, dir: 1, pose: 'guide' });
+      tag(g, x + KW + 24, nt + 18, 'következő elem', { to: [x + KW + 8, nt + 18] });
+      const zj = kutJoint(g, 206, 298, 40, [x + KW + KT / 2, top]);
+      tag(g, 160, 270, EN ? 'tongue' : 'perem', { anchor: 'end', to: zj.tongue });
+      tag(g, 160, 318, EN ? 'groove' : 'horony', { anchor: 'end', to: zj.groove });
     } },
     { w: 260, t: 'Zárás, kitöltés', d: 'A teherbíró rétegben víz alatti betonozással zárófenék készül, majd a kút belsejét sovány betonnal kitöltik.', draw(g, M) {
       const x = KX, bot = 322, top = M.GY, py = bot - 46;
@@ -1687,7 +1701,7 @@ PROC.kut = {
       // zárófenék: a vágóél alatti, ferde részt is teljesen kitölti, a talpig
       const pd = `M${x - KW} ${py} H${x + KW} V${bot - 18} L${x + KW + 11} ${bot} Q${x} ${bot + 12} ${x - KW - 11} ${bot} L${x - KW} ${bot - 18}Z`;
       P(g, pd, 'fill:url(#pr-freshg)'); P(g, pd, 'fill:url(#pr-p-conc)'); P(g, pd, SK('concedge', 1.1));
-      well(g, x, top, bot, KW, { joint: bot - 90 });
+      well(g, x, top, bot, KW, { joints: [top + KH] });
       Ln(g, x - KW, top + 0.6, x + KW, top + 0.6, SK('concedge', 1.2));
       worker(g, x + KW + 34, { GY: M.GY, pose: 'guide' });
       mixer(g, M, x + KW + 52, 1);

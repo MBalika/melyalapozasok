@@ -36,8 +36,12 @@ export function shell(g, cx, top, bot, half, o = {}) {
       : `M${xi} ${top}L${xo} ${top}L${xb} ${bot}L${xi + k * (tp * 0.9 + 2)} ${bot - eh}L${xi + k * tp * 0.86} ${bot - eh}Z`;
     concP(w, d, o);
     P(w, `M${xb + k * sh} ${bot}l${-k * 4} -6`, SK('steel3', 2.6, 'stroke-linecap:round'));
-    if (o.rings) for (let y = top + o.rings; y < bot - eh - 6; y += o.rings) Ln(w, Math.min(xi, xo), y, Math.max(xi, xo), y, SK('concedge', 1.2));
-    if (o.rebar) for (const dx of [3.5, t - 3.5]) Ln(w, xi + k * dx, top + 4, xi + k * dx + k * tp * 0.8, bot - eh - 4, SK('rebar', 0.9, 'opacity:.75'));
+    // előregyártott elemek (kútgyűrűk) illesztése: a fal középső harmadán perem és horony
+    const js = []; if (o.rings) for (let y = top + o.rings; y < bot - eh - 6; y += o.rings) js.push(y);
+    const st = Math.min(4, t * 0.3);
+    for (const y of js) P(w, `M${xi} ${y}H${xi + k * t / 3}V${y + st}H${xi + k * 2 * t / 3}V${y}H${xo}`, SK('concedge', 1.2, 'fill:none;stroke-linejoin:round'));
+    if (o.rebar) { const ys = [top + 4, ...js.flatMap((y) => [y - 3, y + st + 3]), bot - eh - 4], fr = (y) => (y - top) / (bot - top);
+      for (let i = 0; i < ys.length; i += 2) for (const dx of [3.5, t - 3.5]) Ln(w, xi + k * dx + k * tp * 0.8 * fr(ys[i]), ys[i], xi + k * dx + k * tp * 0.8 * fr(ys[i + 1]), ys[i + 1], SK('rebar', 0.9, 'opacity:.75')); }
   }
   return w;
 }
@@ -54,7 +58,7 @@ export function artKotro(host) {
   P(g, `M${cx - half - 4} ${bot - 6} Q${cx} ${bot + 22} ${cx + half + 4} ${bot - 6} L${cx + half} ${bot - 20} H${cx - half}Z`, F('bore'));
   P(g, `M${cx - half - 4} ${bot - 6} Q${cx} ${bot + 22} ${cx + half + 4} ${bot - 6}`, SK('labline', 1.2, 'stroke-dasharray:5 4'));
   for (let i = 0; i < 7; i++) E(g, cx - 30 + i * 10, bot + 2 - Math.abs(i - 3) * 2.4, 3.4, 2.2, F('clay2') + `;stroke:${v('layer')};stroke-width:.5`);
-  shell(g, cx, top, bot, half, { t: 14, rebar: true });
+  shell(g, cx, top, bot, half, { t: 14, rebar: true, rings: 54 });
   const gr = clam(g, cx, bot + 2, 33, 0.7, { soil: 'clay' });
   crane(g, M, cx, gr.top, { reach: 190, tipY: 22 });
   tipper(pbBig(g, 540, GY, 1.25), M, 520, -1, 0.5);
@@ -62,7 +66,7 @@ export function artKotro(host) {
   worker(g, cx + half + 38, { GY, dir: -1, pose: 'guide' });
   downs(g, [cx - half - 28, cx + half + 28], GY + 18, GY + 64);
   lab(g, 30, GY + 44, 'süllyed a saját súlyától', { to: [cx - half - 34, GY + 44] });
-  lab(g, 336, GY + 36, 'vasbeton köpenyfal', { to: [cx + half + 8, GY + 36] });
+  lab(g, 336, GY + 36, 'előregyártott kútelemek', { to: [cx + half + 8, GY + 36] });
   lab(g, 336, bot - 52, 'markolóedény', { to: [cx + 18, bot - 52] });
   lab(g, 336, bot + 6, 'vágóél', { to: [cx + half + 11, bot - 3] });
   lab(g, 404, 38, 'forgó kotró', { to: [404, 76] });
@@ -552,11 +556,23 @@ export function artAcel(fig, steps, L) {
       const ky = hp - 22; Ln(g, cx, 0, cx, ky - 9, SK('rope', 1.4)); skip(g, cx, ky - 9); R(g, cx - 1.6, ky + 11, 3.2, hp - ky - 8, F('fresh1'));
       for (const k of [-1, 1]) arrowV(g, cx + k * (r + 18), GY - 16, GY - 60, { c: 'ok', w: 2.8, s: 7.5 });
       lab(g, 4, GY - 76, L.pull, { to: [cx - r - 18, GY - 40], fs: 11 }); lab(g, 4, y(1.0), L.trem, { to: [cx - 4, y(0.9)], fs: 11 }); lab(g, 4, y(3.2), L.fresh, { to: [cx - 14, y(3.0)], fs: 11 });
-    } else { // kész kút: a terepszintig kibetonozva, rajta a gerendarács és a pillér
-      const cx = 78;
-      concrete(g, cx - r - 4, GY + 14, 2 * r + 8, yB - GY - 14, false);
-      concP(g, `M4 ${GY - 10}H${pw - 4}V${GY + 14}H4Z`); concP(g, `M${cx - 14} 54h28V${GY - 10}h-28Z`);
-      lab(g, cx + 30, 84, L.pier, { to: [cx + 13, 96], fs: 11 }); lab(g, pw - 6, GY + 34, L.beam, { anchor: 'end', to: [pw - 34, GY + 4], fs: 11 }); lab(g, cx + r + 14, y(2.6), L.well, { to: [cx + 12, y(2.6)], fs: 11 });
+    } else { // kész kút egy épület alatt: a gerendarács a kutakat köti össze, és a kép mindkét szélén túl folytatódik;
+      // jobbra a szomszédos kút (kb. 4 m-re), fölötte a felmenő szerkezet (pillérek, födém, homlokzat a háttérben)
+      const xs = [44, 184], bt = GY - 8, bb = GY + 22, fl = 58, ft = 8, x0 = -4, x1 = pw + 4;
+      // háttér: az épület homlokzata ablakokkal (földszint és emelet)
+      R(g, x0, 0, x1 - x0, bt, F('wallh') + `;stroke:${v('wallh2')};stroke-width:.8`);
+      for (const [wy, wh] of [[fl + ft + 18, 54], [-8, 50]]) for (const wx of [86, -54, 226]) {
+        R(g, wx, wy, 56, wh, 'fill:url(#pr-glass)' + `;stroke:${v('wallh2')};stroke-width:1.2`); Ln(g, wx + 28, wy, wx + 28, wy + wh, SK('wallh2', 1)); }
+      // kutak (a szomszédos csak félig látszik) és a gerendarács
+      for (const x of xs) concrete(g, x - r - 4, bb, 2 * r + 8, yB - bb, false);
+      concP(g, `M${x0} ${bt}H${x1}V${bb}H${x0}Z`);
+      for (const x of xs) Ln(g, x - r - 4, bb, x + r + 4, bb, SK('concedge', 1.1));
+      // pillérek és az emeleti födém (a kép szélén túl is folytatódik)
+      for (const x of xs) { concP(g, `M${x - 13} ${fl + ft}h26V${bt}h-26Z`); concP(g, `M${x - 12} -4h24V${fl}h-24Z`); }
+      concP(g, `M${x0} ${fl}H${x1}V${fl + ft}H${x0}Z`);
+      lab(g, xs[0] + 22, fl + 40, L.pier, { to: [xs[0] + 12, fl + 52], fs: 11 });
+      lab(g, (xs[0] + xs[1]) / 2, GY + 52, L.beam, { anchor: 'middle', to: [(xs[0] + xs[1]) / 2, GY + 10], fs: 11 });
+      lab(g, (xs[0] + xs[1]) / 2, y(3.1), L.well, { anchor: 'middle', to: [xs[0] + 14, y(3.1)], fs: 11 });
     }
     if (i) Ln(g, 0.5, 0, 0.5, H, SK('halo', 1.4, 'opacity:.8'));
     C(g, 18, 20, 12, F('ok') + `;stroke:${v('halo')};stroke-width:1.6`); el('text', { x: 18, y: 25, class: 'pr-num', 'text-anchor': 'middle', text: String(i + 1) }, g);
