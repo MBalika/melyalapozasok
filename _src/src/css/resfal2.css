@@ -94,3 +94,21 @@ svg.rf-svg .t-bad { fill: var(--bad); }
 .rf-uses ul { columns: 2; column-gap: 34px; }
 .rf-uses li { break-inside: avoid; }
 @media (max-width: 680px) { .rf-uses ul { columns: 1; } }
+
+/* melyik fejezet mire vonatkozik: itt alapozási, a Munkatérhatárolásokban munkatér-határoló szerkezet */
+.rf-scope { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 8px 0 6px; }
+@media (max-width: 680px) { .rf-scope { grid-template-columns: minmax(0, 1fr); } }
+.rf-sc { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px 15px; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); color: var(--ink); text-decoration: none; min-width: 0; }
+.rf-sc.here { border-top: 4px solid var(--grp); background: color-mix(in srgb, var(--grp) 7%, var(--surface)); }
+.rf-sc.there { border-top: 4px solid var(--xc, var(--steel)); transition: transform 0.15s, box-shadow 0.15s; }
+.rf-sc.there:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.rf-sc-k { font: 700 11.5px/1.2 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--grp); text-align: center; }
+.rf-sc.there .rf-sc-k { color: var(--xc, var(--steel)); }
+.rf-sc > b { font: 800 22px/1.1 var(--f-display); text-align: center; }
+.rf-sc > p { margin: 0; font-size: 15px; line-height: 1.55; text-align: justify; text-align-last: center; hyphens: manual; }
+.rf-sc-note { text-align: center; color: var(--muted); font-size: 14.5px; margin: 10px auto 4px; max-width: 760px; }
+
+/* a Schneebeli-képlet keskeny kijelzőn a két tag között törik (a tagok egyben maradnak) */
+.rf-schnee .f { white-space: normal; }
+.rf-schnee .f > .nw { white-space: nowrap; display: inline-block; }
+@media (max-width: 480px) { .rf-schnee .f { font-size: 1.02em; } .formula.rf-schnee { padding-inline: 14px; } }

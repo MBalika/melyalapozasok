@@ -1529,7 +1529,7 @@ function rfPanel(g, M, k, kind, o = {}) {
   if (o.lab) el('text', { x: (a + b) / 2, y: bot - 8, 'text-anchor': 'middle', class: 'pr-tx pr-big', text: o.lab }, g);
 }
 PROC.resfal = {
-  H: 360, GY: 178, gw: 216, layers: [{ k: 'fill', y: 178, lab: 'feltöltés' }, { k: 'sand', y: 200, lab: 'homok' }, { k: 'clay2', y: 272, lab: EN ? 'clay' : 'agyag' }],
+  H: 360, GY: 178, gw: 216, layers: [{ k: 'fill', y: 178, lab: 'feltöltés' }, { k: 'sand', y: 200, lab: EN ? 'sand' : 'homok' }, { k: 'clay2', y: 272, lab: EN ? 'clay' : 'agyag' }],
   steps: [
     { w: 240, t: 'Résvezető gerenda', d: 'A rés két oldalán 1,0–1,5 m magas, 20–25 cm széles vasbeton gerendapár készül: vezeti a réskanalat, megtámasztja a felső laza talajt, és ez a kitűzési alapbázis.', draw(g, M) {
       R(g, 14, M.GY - 3, 110, 14, 'fill:url(#pr-concg)' + `;stroke:${v('conc2')};stroke-width:.7`);
@@ -1538,37 +1538,37 @@ PROC.resfal = {
       excavator(g, M, 150, M.GY + 6, { reach: 56, lift: 46 });
       tag(g, 68, M.GY - 30, 'résvezető gerenda', { anchor: 'middle', to: [68, M.GY - 2] });
     } },
-    { w: 240, t: 'Primer harapások', d: 'Szakaszos réselésnél minden második (primer) tábla készül először: két szélét kiharapják, a kiemelt föld helyét folyamatosan bentonitos résiszap tölti ki.', draw(g, M) {
+    { w: 240, t: 'Primer harapások', d: 'Szakaszos réselésnél minden második (primer) tábla készül először: két szélét kiharapják, a kiemelt talaj helyét folyamatosan bentonitos résiszap tölti ki.', draw(g, M) {
       rfBase(g, M, 1);
-      slurry(g, 22, M.GY + 11, 24, 318 - M.GY - 11); slurry(g, 60, M.GY + 11, 24, 318 - M.GY - 11);
-      [22, 46, 60, 84].forEach((xx) => Ln(g, xx, M.GY + 11, xx, 318, SK('wall', 1)));
-      const gr = grab(g, 72, 300, 12, 0.5);
-      crane(g, M, 72, gr.top - 4, { reach: 104, tipY: 18 });
-      el('text', { x: 53, y: 310, 'text-anchor': 'middle', class: 'pr-tx pr-big', text: 'P' }, g);
+      slurry(g, 22, M.GY + 11, 30, 318 - M.GY - 11); slurry(g, 68, M.GY + 11, 30, 318 - M.GY - 11);
+      [22, 52, 68, 98].forEach((xx) => Ln(g, xx, M.GY + 11, xx, 318, SK('wall', 1)));
+      const gr = grab(g, 83, 300, 14, 0.5);
+      crane(g, M, 83, gr.top - 4, { reach: 104, tipY: 18 });
+      el('text', { x: 60, y: 310, 'text-anchor': 'middle', class: 'pr-tx pr-big', text: 'P' }, g);
     } },
     { w: 240, t: 'A tábla közepe', d: 'A középső harapás után a primer tábla teljes hosszában nyitva áll – zagy alatt.', draw(g, M) {
       rfBase(g, M, 1);
       rfPanel(g, M, 'P1', 'slurry', { lab: 'P' });
-      const gr = grab(g, 53, 276, 12.5, 0.2);
-      crane(g, M, 53, gr.top - 4, { reach: 110, tipY: 18 });
-      tag(g, 130, 246, 'zagy', { to: [79, 246] });
+      const gr = grab(g, 60, 276, 14, 0.2);
+      crane(g, M, 60, gr.top - 4, { reach: 110, tipY: 18 });
+      tag(g, 140, 246, EN ? 'slurry' : 'zagy', { to: [92, 246] });
     } },
     { w: 240, t: 'Vasalás, betonozás', d: 'A tábla végére szakaszoló palló, a résbe a vasalási armatúra (hossztól függően 1–3 db) kerül, majd két betonozócsővel alulról betonoznak.', draw(g, M) {
       rfBase(g, M, 1);
       rfPanel(g, M, 'P1', 'slurry');
-      concrete(g, 22, 250, 62, 68);
-      for (let xx = 29; xx < 80; xx += 8) Ln(g, xx, M.GY - 10, xx, 314, SK('rebar', 1));
-      for (let yy = M.GY; yy < 314; yy += 12) Ln(g, 27, yy, 79, yy, SK('rebar2', 0.9));
-      tremie(g, 38, 96, 300, { full: true }); tremie(g, 68, 96, 300, { full: true });
-      mixer(g, M, 120, 1);
-      P(g, `M${122} ${M.GY - 34} L${85} ${97}`, SK('steel3', 3.4, 'stroke-linecap:round'));
-      el('text', { x: 53, y: 238, 'text-anchor': 'middle', class: 'pr-tx pr-big', text: 'P' }, g);
-      tag(g, 112, 286, 'friss beton', { to: [84, 286] });
+      concrete(g, 22, 250, 76, 68);
+      for (let xx = 30; xx < 92; xx += 9) Ln(g, xx, M.GY - 10, xx, 314, SK('rebar', 1));
+      for (let yy = M.GY; yy < 314; yy += 12) Ln(g, 28, yy, 92, yy, SK('rebar2', 0.9));
+      tremie(g, 42, 96, 300, { full: true }); tremie(g, 78, 96, 300, { full: true });
+      mixer(g, M, 132, 1);
+      P(g, `M${134} ${M.GY - 34} L${95} ${97}`, SK('steel3', 3.4, 'stroke-linecap:round'));
+      el('text', { x: 60, y: 238, 'text-anchor': 'middle', class: 'pr-tx pr-big', text: 'P' }, g);
+      tag(g, 124, 286, EN ? 'fresh concrete' : 'friss beton', { to: [98, 286] });
     } },
     { w: 240, t: 'Közbenső tábla', d: 'Két kész primer tábla között ugyanígy, harapásonként emelik ki a hasonló hosszúságú közbenső (szekunder) táblát.', draw(g, M) {
       rfBase(g, M, 1);
       rfPanel(g, M, 'P1', 'conc', { lab: 'P' }); rfPanel(g, M, 'P2', 'conc', { lab: 'P' }); rfPanel(g, M, 'S1', 'slurry', { lab: 'S' });
-      const gr = grab(g, 116, 290, 12.5, 0.3);
+      const gr = grab(g, 116, 290, 15, 0.3);
       crane(g, M, 116, gr.top - 4, { reach: 84, tipY: 18 });
     } },
     { w: 240, t: 'Vasalás, betonozás', d: 'A közbenső tábla vasalása és betonozása után a táblák összefüggő falat alkotnak.', draw(g, M) {

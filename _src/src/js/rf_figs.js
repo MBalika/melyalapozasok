@@ -113,7 +113,7 @@ function excavator(p, x0, y, bucket) {
 /* ================================================================== 1. A szakaszos réselés hat lépése */
 const STEPS = [
   ['Résvezető gerenda', 'A rés két oldalán vasbeton gerendapár készül: ez jelöli ki és vezeti a rést.'],
-  ['Primer harapások', 'A primer tábla két szélét kiharapják; a kiemelt föld helyét azonnal zagy tölti ki.'],
+  ['Primer harapások', 'A primer tábla két szélét kiharapják; a kiemelt talaj helyét azonnal zagy tölti ki.'],
   ['A tábla közepe', 'A középső harapás után a primer tábla teljes hosszában nyitva áll – zagy alatt.'],
   ['Vasalás, betonozás', 'Beemelik a vasalási armatúrát (hossztól függően 1–3 db), majd két kontraktorcsővel alulról betonoznak.'],
   ['Közbenső tábla', 'Két kész primer tábla között kiharapják a közbenső (szekunder) táblát.'],
@@ -245,7 +245,7 @@ function renderZagykor(el) {
 /* ================================================================== 5. Nyomások a rés falán (σp, σv, σx) */
 function renderPress(el) {
   const W = 760, H = 580;
-  const s = mk(el, W, H, 'A zagynyomás és a víz- és földnyomás a rés falán a mélység mentén', 'rf-press');
+  const s = mk(el, W, H, 'A zagynyomás és a víz- és talajnyomás a rés falán a mélység mentén', 'rf-press');
   // számpélda (szemléltető): homok φ = 32°, γ = 18 / γ′ = 10 kN/m³, h = 2,0 m, t = 0,5 m, ρ = 1,08 g/cm³, L = 5,6 m, D = 20 m
   const D = 20, t = 0.5, hw = 2, gb = 10.8, gw = 10, phi = 32 * Math.PI / 180, Lr = 5.6;
   const Ka = Math.tan(Math.PI / 4 - phi / 2) ** 2, s2 = Math.sin(2 * phi);
@@ -298,7 +298,7 @@ function renderPress(el) {
   const [zB, , bB] = pts[Math.round(8.5 / dz)];
   lead(s, X1 + bB * kx, Y(zB), X1 + 96, Y(6.4), 'Rankine-féle', { cls: 'rf-ts t-bad rf-onfill' });
   TH(s, X1 + 150, Y(16.2), sub('σ', 'x'), 'rf-tbig', { 'text-anchor': 'middle' });
-  T(s, X1 + 150, Y(16.2) + 34, 'földnyomás', 'rf-ts rf-onfill', { 'text-anchor': 'middle' });
+  T(s, X1 + 150, Y(16.2) + 34, 'talajnyomás', 'rf-ts rf-onfill', { 'text-anchor': 'middle' });
   // összevetés a talpon
   const yb = Y(D) + 30;
   T(s, X0 - sp(D) * kx, yb, `${Math.round(sp(D))} kPa`, 'rf-tn', { 'text-anchor': 'middle' });

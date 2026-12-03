@@ -29,7 +29,7 @@ function soil(p, x, y, w, hh, cls = 'f-soilA', pat = 'pat-sand', op = 0.75) {
 /* ================================================================== 1. Egy résfal anatómiája */
 const ANAT = [
   { n: 1, x: 228, y: 72, t: 'Résvezető gerenda', d: 'Két, 20–25 cm széles, 1,0–1,5 m magas vasbeton gerenda a rés két oldalán: vezeti a réskanalat, megtámasztja a laza felső talajt, megakadályozza a zagy elszivárgását, és ez a kitűzés alapja is.' },
-  { n: 2, x: 200, y: 210, t: 'Bentonitzagy', d: 'A kiemelt föld helyét azonnal zagy tölti ki (ρ = 1,03–1,12 g/cm³). Belülről nyomja a rés falát, és kizárja a talajvizet – amíg a beton a helyére nem kerül.' },
+  { n: 2, x: 200, y: 210, t: 'Bentonitzagy', d: 'A kiemelt talaj helyét azonnal zagy tölti ki (ρ = 1,03–1,12 g/cm³). Belülről nyomja a rés falát, és kizárja a talajvizet – amíg a beton a helyére nem kerül.' },
   { n: 3, x: 224, y: 318, t: 'Réskanál', d: 'Ciklikus munka: leengedés – harapás – kiemelés – ürítés – újra leengedés. Egy harapás jellemzően 2,8–2,9 m hosszú: ennyi a nyitott kanál szélessége.' },
   { n: 4, x: 66, y: 134, t: 'Talajvízszint', d: 'A talajvíz kívülről nyomja a rés falát; a víznyomás a talajvízszint alatt a mélységgel lineárisan nő: σ<sub>v</sub> = (z − h)·γ<sub>v</sub>.' },
   { n: 5, x: 150, y: 116, t: 'Szintelőny', d: 'A zagyszintnek a résben mindig legalább 1,0–1,5 m-rel a talajvízszint felett kell lennie. Mivel a zagy csak kicsit nehezebb a víznél, ez a szintkülönbség „nyeri meg” a nyomásversenyt.' },
@@ -83,7 +83,7 @@ const PAN = [
 PAN.forEach((q) => { q.bites = [[q.x0, q.x0 + 2.8], [q.x1 - 2.8, q.x1], [q.x0 + 2.8, q.x1 - 2.8]]; });
 const EP_STEPS = [
   { t: 'Résvezető gerenda', d: 'A falvonal két oldalán vasbeton résvezető gerendák készülnek (20–25 cm széles, 1,0–1,5 m magas). Ezek vezetik a réskanalat, és ez a kitűzés alapja is.', dur: 2.4 },
-  { t: 'P1 – első harapás', d: 'A réskanál a primer tábla egyik végén kezd: leengedés – harapás – kiemelés – ürítés. A kiemelt föld helyét azonnal bentonitzagy tölti ki, a zagyszint végig a résvezető gerenda teteje közelében marad.', dur: 6.0 },
+  { t: 'P1 – első harapás', d: 'A réskanál a primer tábla egyik végén kezd: leengedés – harapás – kiemelés – ürítés. A kiemelt talaj helyét azonnal bentonitzagy tölti ki, a zagyszint végig a résvezető gerenda teteje közelében marad.', dur: 6.0 },
   { t: 'P1 – második harapás', d: 'A tábla másik vége következik. Egy harapás jellemzően 2,8–2,9 m hosszú – ennyi a nyitott réskanál szélessége.', dur: 6.0 },
   { t: 'P1 – a közép kiharapása', d: 'A két szélső harapás között megmaradt, kb. 1,4 m széles talajtömböt is kiemelik: ez a 7,0 m-es tábla így három harapásból áll.', dur: 6.0 },
   { t: 'Szakaszoló pallók, vasalási armatúrák', d: 'Aljtisztítás után a tábla két végére szakaszoló palló kerül, majd daruval beemelik a két vasalási armatúrát.', dur: 5.0 },
@@ -170,7 +170,7 @@ register('rf-epito', (root) => {
   go(0, false); p = 1; draw(0);
 });
 
-/* ================================================================== közös: földnyomás silóhatással (Schneebeli-féle) */
+/* ================================================================== közös: talajnyomás silóhatással (Schneebeli-féle) */
 /**
  * Mélység menti profil dz lépéssel. A Schneebeli-képlet a dσ/dz = γ·K_a − (sin 2φ / L)·(σ + B) differenciálegyenlet
  * megoldása (B = c·(1 − K_a)/tg φ); rétegenként változó γ-ra (TV felett γ, alatta γ′) lépésenként, pontosan integráljuk.
@@ -206,7 +206,7 @@ const eta = (p, s) => { const ex = p.sp - p.sw; if (s < 0.5) return ex >= 0 ? 9.
 register('rf-silo', (root) => {
   const { ctrls, viz, out } = shell(root);
   const sL = slider(ctrls, { label: 'Réstábla hossza', sym: 'L', min: 2.8, max: 10, step: 0.2, value: 5.6, unit: 'm', d: 1 });
-  ctrls.append(h('p', { class: 'ctl-hint', html: 'Homok a talajvízszint alatt: φ = 32°, c = 0, γ′ = 10 kN/m³. Az ábra a hatékony földnyomást mutatja (a víznyomás nélkül), 0–30 m mélységig.' }));
+  ctrls.append(h('p', { class: 'ctl-hint', html: 'Homok a talajvízszint alatt: φ = 32°, c = 0, γ′ = 10 kN/m³. Az ábra a hatékony talajnyomást mutatja (a víznyomás nélkül), 0–30 m mélységig.' }));
   const W = 640, H = 330;
   const fig = figure(viz, W, H, 'fig');
   const s30 = stat(out, { label: 'σ<sub>x</sub> 30 m-en (silóhatással)', unit: 'kPa' }), sR = stat(out, { label: 'Rankine 30 m-en', unit: 'kPa' }), sRed = stat(out, { label: 'Csökkenés', unit: '%', d: 0 }), sLim = stat(out, { label: 'Határérték L·γ′·K<sub>a</sub>/sin 2φ', unit: 'kPa' });
@@ -256,10 +256,10 @@ register('rf-silo', (root) => {
 
 /* ================================================================== kvíz */
 defineQuiz('rf', 'Kvíz – résfalak', [
-  { q: 'Legalább mennyivel legyen a zagyszint a résben a talajvízszint felett?', a: ['1,0–1,5 m-rel', '10–20 cm-rel', 'Legalább 5 m-rel', 'Mindegy, ha elég sűrű a zagy'], c: 0, e: 'A zagy csak kicsit nehezebb a víznél (1,03–1,12 g/cm³), ezért szintelőny kell: legalább 1,0–1,5 m. Ez a többlet tartja egyensúlyban a földnyomást is.' },
+  { q: 'Legalább mennyivel legyen a zagyszint a résben a talajvízszint felett?', a: ['1,0–1,5 m-rel', '10–20 cm-rel', 'Legalább 5 m-rel', 'Mindegy, ha elég sűrű a zagy'], c: 0, e: 'A zagy csak kicsit nehezebb a víznél (1,03–1,12 g/cm³), ezért szintelőny kell: legalább 1,0–1,5 m. Ez a többlet tartja egyensúlyban a talajnyomást is.' },
   { q: 'Mekkora egy résmarkolós „harapás” jellemző hossza?', a: ['2,8–2,9 m', '0,6 m', '8–10 m', '15 m'], c: 0, e: 'A réskanál nyitott szélessége kb. 2,8–2,9 m – ez egyben a legrövidebb kiemelhető réstábla. A szokásos táblák 2,8–6,5 (8) m hosszúak.' },
-  { q: 'Miért kisebb a rés falára ható földnyomás a Rankine-félénél?', a: ['A tábla két vége felé boltozódás alakul ki (silóhatás)', 'A zagy kémiailag megszilárdítja a talajt', 'A talajvíz felhajtóereje teljesen kiegyenlíti', 'Mert a résfal hajlékony'], c: 0, e: 'A véges hosszú rés mellett a talajék a tábla végeinél a nyugvó talajra támaszkodik; a földnyomás a mélységgel egy határértékhez tart (Schneebeli-képlet).' },
-  { q: 'Mi történik, ha hosszabb réstáblát nyitunk ugyanabban a talajban?', a: ['Gyengül a boltozódás, nő a földnyomás, csökken az állékonyság', 'Nő az állékonyság', 'Nincs hatása, csak a betonozás tart tovább', 'A zagy sűrűsége megnő'], c: 0, e: 'Rövidebb tábla → erősebb boltozódás → kisebb földnyomás → állékonyabb rés. Ezért legfeljebb 8–10 m, jellemzően 2,8–5,6 m a táblahossz.' },
+  { q: 'Miért kisebb a rés falára ható talajnyomás a Rankine-félénél?', a: ['A tábla két vége felé boltozódás alakul ki (silóhatás)', 'A zagy kémiailag megszilárdítja a talajt', 'A talajvíz felhajtóereje teljesen kiegyenlíti', 'Mert a résfal hajlékony'], c: 0, e: 'A véges hosszú rés mellett a talajék a tábla végeinél a nyugvó talajra támaszkodik; a talajnyomás a mélységgel egy határértékhez tart (Schneebeli-képlet).' },
+  { q: 'Mi történik, ha hosszabb réstáblát nyitunk ugyanabban a talajban?', a: ['Gyengül a boltozódás, nő a talajnyomás, csökken az állékonyság', 'Nő az állékonyság', 'Nincs hatása, csak a betonozás tart tovább', 'A zagy sűrűsége megnő'], c: 0, e: 'Rövidebb tábla → erősebb boltozódás → kisebb talajnyomás → állékonyabb rés. Ezért legfeljebb 8–10 m, jellemzően 2,8–5,6 m a táblahossz.' },
   { q: 'Milyen bentonit használható réseléshez?', a: ['Csak aktivált „Na” bentonit', 'Bármilyen helyi agyag', 'Kalciumbentonit cementtel', 'Kvarchomok és víz keveréke'], c: 0, e: 'A bentonit döntően montmorillonitból álló kolloid agyag; réseléshez csak aktivált Na-bentonit jó, a viszkozitás CMC-vel növelhető.' },
   { q: 'Legkésőbb mennyi idővel a réselés befejezése után kell megkezdeni a betonozást?', a: ['4–5 óra', '24 óra', '7 nap', 'Csak a zagy teljes ülepedése után'], c: 0, e: 'Mielőbb, de legkésőbb 4–5 óra múlva – előtte aljtisztítás, utána folyamatos, megszakítás nélküli víz alatti betonozás.' },
   { q: 'Miért vésik vissza a résfal felső 30–50 cm-ét?', a: ['Mert zaggyal keveredett, gyenge minőségű', 'Mert ott a legnagyobb a hajlítónyomaték', 'Hogy a résvezető gerenda kiférjen', 'Csak esztétikai okból'], c: 0, e: 'A beton felső része a kiszorított zaggyal keveredik. Visszavésés után erre kerül a vasbeton fejgerenda.' },
