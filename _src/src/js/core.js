@@ -145,6 +145,9 @@ export function select(parent, o) {
   return { el, get v() { return s.value; }, set(v, fire = true) { s.value = v; if (fire) fns.forEach((f) => f(s.value)); }, on(f) { fns.push(f); return this; } };
 }
 
+/** Csak akkor ír a DOM-ba, ha a tartalom változott (különben a képkockánkénti újraírás vibrál, és az őr újra feldolgozza). */
+export function setHTML(el, html) { if (el.__h === html) return false; el.__h = html; el.innerHTML = html; return true; }
+
 /** Kijelző csempe. stat(parent, {label, unit}) → .set(value, state?, text?) ; state: 'ok'|'warn'|'bad'|null */
 export function stat(parent, o) {
   const v = h('div', { class: 'stat-v' });
@@ -153,8 +156,8 @@ export function stat(parent, o) {
   return {
     el,
     set(val, state = null, text = null) {
-      v.innerHTML = (text ?? (typeof val === 'number' ? fmt(val, o.d ?? 1) : val)) + (o.unit ? `<small>${o.unit}</small>` : '');
-      if (state) el.dataset.s = state; else delete el.dataset.s;
+      setHTML(v, (text ?? (typeof val === 'number' ? fmt(val, o.d ?? 1) : val)) + (o.unit ? `<small>${o.unit}</small>` : ''));
+      if (state) { if (el.dataset.s !== state) el.dataset.s = state; } else if (el.dataset.s != null) delete el.dataset.s;
     },
   };
 }
@@ -163,7 +166,7 @@ export function stat(parent, o) {
 export function verdict(parent) {
   const el = h('div', { class: 'verdict' });
   if (parent) parent.appendChild(el);
-  return { el, set(state, title, html = '') { el.dataset.s = state || ''; el.innerHTML = `<b>${title}</b>${html}`; } };
+  return { el, set(state, title, html = '') { if (el.dataset.s !== (state || '')) el.dataset.s = state || ''; setHTML(el, `<b>${title}</b>${html}`); } };
 }
 
 /**
@@ -318,7 +321,11 @@ export const GUARD = (() => {
     // ezres tagolás
     s = s.replace(/(^|[^\d,.])(\d{1,3}) (\d{3})(?!\d)/g, '$1$2' + NNB + '$3');
     // operátorok
+    // szavak közötti nyíllánc: a nyíl a következő szóhoz tapad, előtte törhet a sor
+    s = s.replace(/([\p{L}\u00AD]{3}[)”]?) → (?=[(„]?[\p{L}\u00AD]{3})/gu, '$1 →' + NB);
     s = s.replace(/ ([=≤≥≈→←×±<>⇒]) /g, NB + '$1' + NB);
+    // sor eleji vagy zárójel utáni relációjel + érték („(≤ 25–30 m)”): a jel nem maradhat a sor végén
+    s = s.replace(/(^|[\s(\u00A0„])([≤≥≈<>~±]) (?=[\p{N}\p{L}(])/gu, '$1$2' + NB);
     s = s.replace(/([\p{N}\p{L})\]′″°²³]) ([+−]) (?=[\p{N}\p{L}(])/gu, '$1' + NB + '$2' + NB);
     s = s.replace(/ \/ /g, NB + '/' + NB);
     // a · kettős szerepe

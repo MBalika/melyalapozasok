@@ -21,3 +21,5 @@ try { initHero(); } catch (e) { console.error('Hős hiba', e); }
 if (/[?&]all\b/.test(location.search)) bootAll(); else bootWidgets();
 startGuard();
 try { LAYOUT.start(); } catch (e) { console.error('Elrendezés hiba', e); }
+
+import './fmtjust.js';

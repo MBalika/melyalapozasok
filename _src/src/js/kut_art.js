@@ -307,7 +307,7 @@ function towerCrane(g, x, by, h, jib, hook) {
   R(c, x - 6, ty - 6, 12, 9, F('mach') + `;stroke:${v('mach3')};stroke-width:.7`, { rx: 1.5 }); R(c, d > 0 ? x + 1 : x - 5, ty - 4.5, 4, 4, 'fill:url(#pr-glass)');
   if (hook) { const hx = x + jib * hook[0], hy = hook[1]; R(c, hx - 3, jy + 1.2, 6, 3, F('dark')); Ln(c, hx, jy + 4, hx, hy, SK('rope', 0.9)); P(c, `M${hx - 5} ${hy}h10l-2 8h-6Z`, 'fill:url(#pr-cyl)' + `;stroke:${v('dark')};stroke-width:.6`); if (hook[2]) P(c, `M${hx - 4} ${hy + 1}q4 -4 8 0Z`, F(hook[2])); }
 }
-const gvExc = (g, x, zy, dir = 1, sc = 0.62) => { const q = g_(g, { transform: `translate(${x} ${zy}) scale(${dir * sc} ${sc}) translate(${-x} ${-zy})` }); excavator(q, { GY: zy }, x - 60, zy - 6, { reach: 40, lift: 40 }); };
+const gvExc = (g, x, zy, dir = 1, sc = 0.62) => { const q = g_(g, { transform: `translate(${x} ${zy}) scale(${dir * sc} ${sc}) translate(${-x} ${-zy})` }); excavator(q, { GY: zy }, x - 60, zy - 1, { tool: 'dig', reach: 40 }); };
 const gvChain = (g, x, zy, s) => { // vödörláncos kotró a vágóél melletti körsínen
   Ln(g, x - 10, zy, x + 14, zy, SK('steel3', 1.6)); R(g, x - 7, zy - 12, 16, 10, F('exc') + `;stroke:${v('exc3')};stroke-width:.7`, { rx: 1.5 }); for (const dx of [-4, 6]) C(g, x + dx, zy - 1.6, 1.8, F('dark'));
   P(g, `M${x + s * 2} ${zy - 12}L${x + s * 20} ${zy - 2}`, SK('dark2', 3.4, 'stroke-linecap:round')); for (let q = 0; q < 5; q++) C(g, x + s * (4 + q * 3.8), zy - 11 + q * 2.1, 1.5, F('mach')); };
