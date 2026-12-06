@@ -41,11 +41,11 @@ POST = []   # (részlet, csere) a kész angol HTML-ben – ahol a fordítókész
 META = {
   'hu': ('Mélyalapozások',
          'Interaktív tananyag a mélyalapozásokról: cölöpök csoportosítása, előregyártott, Franki-, csavart, CFA-, béléscsöves és zagyos cölöpök, '
-         'mikrocölöp, jet-grouting, résfal, kút- és szekrényalapozás – 3D cölöpépítővel, laborokkal, kvízekkel és a BME valós felvételeivel.',
+         'mikrocölöp, jet-grouting, résfal, kút- és szekrényalapozás – 3D cölöpépítővel, laborokkal, kvízekkel és a BME Építőmérnöki Kar technológiai bemutató videóival.',
          'interaktív tananyag', 'hu'),
   'en-GB': ('Deep foundations',
             'Interactive learning module on deep foundations: classification of piles, precast, Franki, screw, CFA, cased and slurry-supported bored piles, '
-            'micropiles, jet grouting, diaphragm walls, well and box foundations – with a 3D pile builder, labs, quizzes and real BME footage.',
+            'micropiles, jet grouting, diaphragm walls, well and box foundations – with a 3D pile builder, labs, quizzes and the technology demonstration videos of the BME Faculty of Civil Engineering.',
             'interactive learning module', 'en-gb'),
 }
 

@@ -261,7 +261,7 @@ export function ytCard(el, id) {
     h('button', { class: 'ytc-main', type: 'button', onclick: go, 'aria-label': 'Videó lejátszása: ' + y.title }, h('img', { src: ytImg(id, 't.jpg'), alt: '', loading: 'lazy', decoding: 'async' }), h('span', { class: 'ytc-yt' })));
   const url = `https://youtu.be/${id}`;
   el.append(
-    h('div', { class: 'ytc-head' }, h('div', { class: 'ytc-kick' }, el.dataset.kick || y.kick), h('div', { class: 'ytc-title' }, 'Nézd meg élőben is!')),
+    h('div', { class: 'ytc-head' }, h('div', { class: 'ytc-kick' }, el.dataset.kick || y.kick), h('div', { class: 'ytc-title' }, 'Így néz ki a valóságban')),
     h('div', { class: 'ytc-qr' }, h('img', { src: ytImg(id, 'qr.png'), alt: 'QR-kód: ' + url, loading: 'lazy' })),
     board,
     h('div', { class: 'ytc-bar' }, h('span', { class: 'ytc-logo', 'aria-hidden': 'true' }),

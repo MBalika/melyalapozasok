@@ -1012,7 +1012,7 @@ register('sim3d', (root) => {
     techChip.innerHTML = `<span class="chip grp">${T.g}</span>`;
     dNote.innerHTML = { driven: 'Négyzetes: 30×30 vagy 40×40 cm, L = 4–12 m · kör (pörgetett): D = 25–50 cm, L ≤ 20–22 m.', cfa: 'CFA: D = 40–120 cm, L legfeljebb 22–24 m.', casing: 'Béléscsöves: D = 80–150 (350) cm, L ≤ kb. 100 m (itthon eddig 30–40 m).', slurry: 'Zagyos: D = 80–150 (350) cm, L ≤ kb. 100 m (itthon eddig 30–40 m).', dry: 'Megtámasztás nélkül: legfeljebb 8–10 m mélységig.', screw: 'Csavart: D = 300–700 mm, L legfeljebb 18 (20) m.' }[S.tech];
     ytBox.innerHTML = '';
-    if (T.yt) { ytBox.append(h('div', { class: 'sim-ctl-h' }, 'Valós felvétel')); const b = h('button', {}); ytMini(b, T.yt); ytBox.append(b); }
+    if (T.yt) { ytBox.append(h('div', { class: 'sim-ctl-h' }, 'Így néz ki a valóságban')); const b = h('button', {}); ytMini(b, T.yt); ytBox.append(b); }
   }
   function rebuild(keepT = false) {
     S.D = cD.v; S.L = cL.v;
